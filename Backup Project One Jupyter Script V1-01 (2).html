@@ -1,0 +1,999 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html><head></head><body>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+    
+    
+    
+
+  <div class="border-box-sizing">
+    <div class="container">
+
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h1>Project One: Data Visualization, Descriptive Statistics, Confidence Intervals<a rel="noopener" class="anchor-link" href="#Project-One:-Data-Visualization,-Descriptive-Statistics,-Confidence-Intervals">&#182;</a></h1><p>This notebook contains the step-by-step directions for Project One. It is very important to run through the steps in order. Some steps depend on the outputs of earlier steps. Once you have completed the steps in this notebook, be sure to write your summary report.</p>
+<p>You are a data analyst for a basketball team and have access to a large set of historical data that you can use to analyze performance patterns. The coach of the team and your management have requested that you use descriptive statistics and data visualization techniques to study distributions of key performance metrics that are included in the data set. These data-driven analytics will help make key decisions to improve the performance of the team. You will use the Python programming language to perform the statistical analyses and then prepare a report of your findings to present for the team’s management. Since the managers are not data analysts, you will need to interpret your findings and describe their practical implications.</p>
+<p>There are four important variables in the data set that you will study in Project One.</p>
+<table>
+<thead><tr>
+<th><div style="text-align: left;"> Variable </div></th>
+<th><div style="text-align: left;"> What does it represent? </div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div style="text-align: left;"> pts </div></td>
+<td><div style="text-align: left;"> Points scored by the team in a game </div></td>
+</tr>
+<tr>
+<td><div style="text-align: left;"> elo_n </div></td>
+<td><div style="text-align: left;"> A measure of the relative skill level of the team in the league </div></td>
+</tr>
+<tr>
+<td><div style="text-align: left;"> year_id </div></td>
+<td><div style="text-align: left;"> Year when the team played the games </div></td>
+</tr>
+<tr>
+<td><div style="text-align: left;"> fran_id </div></td>
+<td><div style="text-align: left;"> Name of the NBA team </div></td>
+</tr>
+<tr>
+<td><div style="text-align: left;"> game_location </div></td>
+<td><div style="text-align: left;"> H=Home   A=Away </div></td>
+</tr>
+</tbody>
+</table>
+<p>The ELO rating, represented by the variable <strong>elo_n</strong>, is used as a measure of the relative skill of a team. This measure is inferred based on the final score of a game, the game location, and the outcome of the game relative to the probability of that outcome. The higher the number, the higher  the relative skill of a team.</p>
+<p>In addition to studying data on your own team, your management has assigned you a second team so that you can compare its performance with your own team&#39;s.</p>
+<table>
+<thead><tr>
+<th><div style="text-align: left;"> Team </div></th>
+<th><div style="text-align: left;"> What does it represent? </div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div style="text-align: left;"> Your Team </div></td>
+<td><div style="text-align: left;"> This is the team that has hired you as an analyst. This is the team that you will pick below. See Step 2.</div></td>
+</tr>
+<tr>
+<td><div style="text-align: left;"> Assigned Team </div></td>
+<td><div style="text-align: left;"> This is the team that the management has assigned to you to compare against your team. See Step 1. </div></td>
+</tr>
+</tbody>
+</table>
+<p>Reminder: It may be beneficial to review the summary report template for Project One prior to starting this Python script. That will give you an idea of the questions you will need to answer with the outputs of this script.</p>
+<hr/>
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2>Step 1: Data Preparation &amp; the Assigned Team<a rel="noopener" class="anchor-link" href="#Step-1:-Data-Preparation-&amp;-the-Assigned-Team">&#182;</a></h2><p>This step uploads the data set from a CSV file. It also selects the assigned team for this analysis. Do not make any changes to the code block below.</p>
+<ol>
+<li>The <strong>assigned team</strong> is the <font color="blue"><strong>Chicago Bulls</strong></font> from the years <font color="blue"><strong>1996-1998</strong> </font></li>
+</ol>
+<p>Click the block of code below and hit the <strong>Run</strong> button above.</p>
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&#160;[3]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>
+<span class="kn">import</span> <span class="nn">scipy.stats</span> <span class="k">as</span> <span class="nn">st</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
+<span class="kn">from</span> <span class="nn">IPython.display</span> <span class="k">import</span> <span class="n">display</span><span class="p">,</span> <span class="n">HTML</span>
+
+<span class="n">nba_orig_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">&#39;nbaallelo.csv&#39;</span><span class="p">)</span>
+<span class="n">nba_orig_df</span> <span class="o">=</span> <span class="n">nba_orig_df</span><span class="p">[(</span><span class="n">nba_orig_df</span><span class="p">[</span><span class="s1">&#39;lg_id&#39;</span><span class="p">]</span><span class="o">==</span><span class="s1">&#39;NBA&#39;</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">nba_orig_df</span><span class="p">[</span><span class="s1">&#39;is_playoffs&#39;</span><span class="p">]</span><span class="o">==</span><span class="mi">0</span><span class="p">)]</span>
+<span class="n">columns_to_keep</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;game_id&#39;</span><span class="p">,</span><span class="s1">&#39;year_id&#39;</span><span class="p">,</span><span class="s1">&#39;fran_id&#39;</span><span class="p">,</span><span class="s1">&#39;pts&#39;</span><span class="p">,</span><span class="s1">&#39;opp_pts&#39;</span><span class="p">,</span><span class="s1">&#39;elo_n&#39;</span><span class="p">,</span><span class="s1">&#39;opp_elo_n&#39;</span><span class="p">,</span> <span class="s1">&#39;game_location&#39;</span><span class="p">,</span> <span class="s1">&#39;game_result&#39;</span><span class="p">]</span>
+<span class="n">nba_orig_df</span> <span class="o">=</span> <span class="n">nba_orig_df</span><span class="p">[</span><span class="n">columns_to_keep</span><span class="p">]</span>
+
+<span class="c1"># The dataframe for the assigned team is called assigned_team_df. </span>
+<span class="c1"># The assigned team is the Chicago Bulls from 1996-1998.</span>
+<span class="n">assigned_years_league_df</span> <span class="o">=</span> <span class="n">nba_orig_df</span><span class="p">[(</span><span class="n">nba_orig_df</span><span class="p">[</span><span class="s1">&#39;year_id&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">1996</span><span class="p">,</span> <span class="mi">1998</span><span class="p">))]</span>
+<span class="n">assigned_team_df</span> <span class="o">=</span> <span class="n">assigned_years_league_df</span><span class="p">[(</span><span class="n">assigned_years_league_df</span><span class="p">[</span><span class="s1">&#39;fran_id&#39;</span><span class="p">]</span><span class="o">==</span><span class="s1">&#39;Bulls&#39;</span><span class="p">)]</span>
+<span class="n">assigned_team_df</span> <span class="o">=</span> <span class="n">assigned_team_df</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="n">assigned_team_df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span><span class="o">.</span><span class="n">to_html</span><span class="p">()))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;printed only the first five observations...&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Number of rows in the data set =&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">assigned_team_df</span><span class="p">))</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+
+<div class="output_html rendered_html output_subarea">
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>game_id</th>
+      <th>year_id</th>
+      <th>fran_id</th>
+      <th>pts</th>
+      <th>opp_pts</th>
+      <th>elo_n</th>
+      <th>opp_elo_n</th>
+      <th>game_location</th>
+      <th>game_result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>199511030CHI</td>
+      <td>1996</td>
+      <td>Bulls</td>
+      <td>105</td>
+      <td>91</td>
+      <td>1598.2924</td>
+      <td>1531.7449</td>
+      <td>H</td>
+      <td>W</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>199511040CHI</td>
+      <td>1996</td>
+      <td>Bulls</td>
+      <td>107</td>
+      <td>85</td>
+      <td>1604.3940</td>
+      <td>1458.6415</td>
+      <td>H</td>
+      <td>W</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>199511070CHI</td>
+      <td>1996</td>
+      <td>Bulls</td>
+      <td>117</td>
+      <td>108</td>
+      <td>1605.7983</td>
+      <td>1310.9349</td>
+      <td>H</td>
+      <td>W</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>199511090CLE</td>
+      <td>1996</td>
+      <td>Bulls</td>
+      <td>106</td>
+      <td>88</td>
+      <td>1618.8701</td>
+      <td>1452.8268</td>
+      <td>A</td>
+      <td>W</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>199511110CHI</td>
+      <td>1996</td>
+      <td>Bulls</td>
+      <td>110</td>
+      <td>106</td>
+      <td>1621.1591</td>
+      <td>1490.2861</td>
+      <td>H</td>
+      <td>W</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+</div>
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>printed only the first five observations...
+Number of rows in the data set = 246
+</pre>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2>Step 2: Pick Your Team<a rel="noopener" class="anchor-link" href="#Step-2:-Pick-Your-Team">&#182;</a></h2><p>In this step, you will pick your team. The range of years that you will study for your team is <font color="blue"><strong>2013-2015</strong></font>. Make the following edits to the code block below:</p>
+<ol>
+<li><font color="red"> Replace <strong>??TEAM??</strong> with your choice of team from one of the following team names. </font><br/>
+<font color="blue">*Bucks, Bulls, Cavaliers, Celtics, Clippers, Grizzlies, Hawks, Heat, Jazz, Kings, Knicks, Lakers, Magic, Mavericks, Nets, Nuggets, Pacers, Pelicans, Pistons, Raptors, Rockets, Sixers, Spurs, Suns, Thunder, Timberwolves, Trailblazers, Warriors, Wizards*</font><br/>
+Remember to enter the team name within single quotes. For example, if you picked the Suns, then ??TEAM?? should be replaced with &#39;Suns&#39;.  </li>
+</ol>
+<p>After you are done with your edits, click the block of code below and hit the <strong>Run</strong> button above.</p>
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&#160;[4]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Range of years: 2013-2015 (Note: The line below selects ALL teams within the three-year period 2013-2015. This is not your team&#39;s dataframe.</span>
+<span class="n">your_years_leagues_df</span> <span class="o">=</span> <span class="n">nba_orig_df</span><span class="p">[(</span><span class="n">nba_orig_df</span><span class="p">[</span><span class="s1">&#39;year_id&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span> <span class="mi">2015</span><span class="p">))]</span>
+
+<span class="c1"># The dataframe for your team is called your_team_df.</span>
+<span class="n">your_team_df</span> <span class="o">=</span> <span class="n">your_years_leagues_df</span><span class="p">[(</span><span class="n">your_years_leagues_df</span><span class="p">[</span><span class="s1">&#39;fran_id&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;Heat&#39;</span><span class="p">)]</span>
+<span class="n">your_team_df</span> <span class="o">=</span> <span class="n">your_team_df</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="n">your_team_df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span><span class="o">.</span><span class="n">to_html</span><span class="p">()))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;printed only the first five observations...&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Number of rows in the data set =&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">your_team_df</span><span class="p">))</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+
+<div class="output_html rendered_html output_subarea">
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>game_id</th>
+      <th>year_id</th>
+      <th>fran_id</th>
+      <th>pts</th>
+      <th>opp_pts</th>
+      <th>elo_n</th>
+      <th>opp_elo_n</th>
+      <th>game_location</th>
+      <th>game_result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>201210300MIA</td>
+      <td>2013</td>
+      <td>Heat</td>
+      <td>120</td>
+      <td>107</td>
+      <td>1666.3193</td>
+      <td>1586.1121</td>
+      <td>H</td>
+      <td>W</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>201211020NYK</td>
+      <td>2013</td>
+      <td>Heat</td>
+      <td>84</td>
+      <td>104</td>
+      <td>1647.6675</td>
+      <td>1548.2699</td>
+      <td>A</td>
+      <td>L</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>201211030MIA</td>
+      <td>2013</td>
+      <td>Heat</td>
+      <td>119</td>
+      <td>116</td>
+      <td>1650.0934</td>
+      <td>1554.4674</td>
+      <td>H</td>
+      <td>W</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>201211050MIA</td>
+      <td>2013</td>
+      <td>Heat</td>
+      <td>124</td>
+      <td>99</td>
+      <td>1656.5652</td>
+      <td>1504.0280</td>
+      <td>H</td>
+      <td>W</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>201211070MIA</td>
+      <td>2013</td>
+      <td>Heat</td>
+      <td>103</td>
+      <td>73</td>
+      <td>1659.7239</td>
+      <td>1361.5804</td>
+      <td>H</td>
+      <td>W</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+</div>
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>printed only the first five observations...
+Number of rows in the data set = 246
+</pre>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2>Step 3: Data Visualization: Points Scored by Your Team<a rel="noopener" class="anchor-link" href="#Step-3:-Data-Visualization:-Points-Scored-by-Your-Team">&#182;</a></h2><p>The coach has requested that you provide a visual that shows the distribution of points scored by your team in the years 2013-2015. The code below provides two possible options. Pick <strong>ONE</strong> of these two plots to include in your summary report. Choose the plot that you think provides the best visual for the distribution of points scored by your team. In your summary report, you must explain why you think your visual is the best choice.</p>
+<p>Click the block of code below and hit the <strong>Run</strong> button above.<br/>
+NOTE: If the plots are not created, click the code section and hit the <strong>Run</strong> button again.</p>
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&#160;[5]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="nn">sns</span>
+
+<span class="c1"># Histogram</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">your_team_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">&#39;Histogram of points scored by Your Team in 2013 to 2015&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">18</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">&#39;Points&#39;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">&#39;Frequency&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+
+<span class="c1"># Scatterplot</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">&#39;Scatterplot of points scored by Your Team in 2013 to 2015&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">18</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">regplot</span><span class="p">(</span><span class="n">your_team_df</span><span class="p">[</span><span class="s1">&#39;year_id&#39;</span><span class="p">],</span> <span class="n">your_team_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">],</span> <span class="n">ci</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+
+
+<div class="output_png output_subarea">
+<img src="javascript://"/>
+</div>
+
+</div>
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>
+</pre>
+</div>
+</div>
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+
+
+<div class="output_png output_subarea">
+<img src="javascript://"/>
+</div>
+
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2>Step 4: Data Visualization: Points Scored by the Assigned Team<a rel="noopener" class="anchor-link" href="#Step-4:-Data-Visualization:-Points-Scored-by-the-Assigned-Team">&#182;</a></h2><p>The coach has also requested that you provide a visual that shows a distribution of points scored by the Bulls from years 1996-1998. The code below provides two possible options. Pick <strong>ONE</strong> of these two plots to include in your summary report. Choose the plot that you think provides the best visual for the distribution of points scored by your team. In your summary report, you will explain why you think your visual is the best choice.</p>
+<p>Click the block of code below and hit the <strong>Run</strong> button above.<br/>
+NOTE: If the plots are not created, click the code section and hit the <strong>Run</strong> button again.</p>
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&#160;[6]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="nn">sns</span>
+
+<span class="c1"># Histogram</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">assigned_team_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">&#39;Histogram of points scored by the Bulls in 1996 to 1998&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">18</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">&#39;Points&#39;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">&#39;Frequency&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="c1"># Scatterplot</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">&#39;Scatterplot of points scored by the Bulls in 1996 to 1998&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">18</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">regplot</span><span class="p">(</span><span class="n">assigned_team_df</span><span class="p">[</span><span class="s1">&#39;year_id&#39;</span><span class="p">],</span> <span class="n">assigned_team_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">],</span> <span class="n">ci</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+
+
+<div class="output_png output_subarea">
+<img src="javascript://"/>
+</div>
+
+</div>
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+
+
+<div class="output_png output_subarea">
+<img src="javascript://"/>
+</div>
+
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2>Step 5: Data Visualization: Comparing the Two Teams<a rel="noopener" class="anchor-link" href="#Step-5:-Data-Visualization:-Comparing-the-Two-Teams">&#182;</a></h2><p>Now the coach wants you to prepare one plot that provides a visual of the differences in the distribution of points scored by the assigned team and your team. The code below provides two possible visuals. Choose the plot that allows for the best comparison of the data distributions.</p>
+<p>Click the block of code below and hit the <strong>Run</strong> button above.<br/>
+NOTE: If the plots are not created, click the code section and hit the <strong>Run</strong> button again.</p>
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&#160;[7]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="nn">sns</span>
+
+<span class="c1"># Side-by-side boxplots</span>
+<span class="n">both_teams_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">((</span><span class="n">assigned_team_df</span><span class="p">,</span> <span class="n">your_team_df</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">&#39;Boxplot to compare points distribution&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">18</span><span class="p">)</span> 
+<span class="n">sns</span><span class="o">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s1">&#39;fran_id&#39;</span><span class="p">,</span><span class="n">y</span><span class="o">=</span><span class="s1">&#39;pts&#39;</span><span class="p">,</span><span class="n">data</span><span class="o">=</span><span class="n">both_teams_df</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+
+<span class="c1"># Histograms</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">assigned_team_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">],</span> <span class="mi">20</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;Assigned Team&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">your_team_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">],</span> <span class="mi">20</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;Your Team&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">&#39;Histogram to compare points distribution&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">18</span><span class="p">)</span> 
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">&#39;Points&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">&#39;upper right&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+
+
+<div class="output_png output_subarea">
+<img src="javascript://"/>
+</div>
+
+</div>
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>
+</pre>
+</div>
+</div>
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+
+
+<div class="output_png output_subarea">
+<img src="javascript://"/>
+</div>
+
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2>Step 6: Descriptive Statistics: Points Scored By Your Time in Home Games<a rel="noopener" class="anchor-link" href="#Step-6:-Descriptive-Statistics:-Points-Scored-By-Your-Time-in-Home-Games">&#182;</a></h2><p>The management of your team wants you to run descriptive statistics on the points scored by your team in the games played at your team&#39;s venue in 2013-2015. Calculate descriptive statistics including the mean, median, variance, and standard deviation for points scored by your team played at Home. Make the following edits to the code block below:</p>
+<ol>
+<li><font color="red"> Replace <strong>??MEAN_FUNCTION??</strong> with the name of Python function that calculates the mean. </font></li>
+<li><font color="red"> Replace <strong>??MEDIAN_FUNCTION??</strong> with the name of Python function that calculates the median. </font></li>
+<li><font color="red"> Replace <strong>??VAR_FUNCTION??</strong> with the name of Python function that calculates the variance. </font></li>
+<li><font color="red"> Replace <strong>??STD_FUNCTION??</strong> with the name of Python function that calculates the standard deviation. </font></li>
+</ol>
+<p>After you are done with your edits, click the block of code below and hit the <strong>Run</strong> button above.</p>
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&#160;[8]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Points Scored by Your Team in Home Games (2013 to 2015)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;-------------------------------------------------------&quot;</span><span class="p">)</span>
+
+<span class="n">your_team_home_df</span> <span class="o">=</span> <span class="n">your_team_df</span><span class="p">[</span><span class="n">your_team_df</span><span class="p">[</span><span class="s1">&#39;game_location&#39;</span><span class="p">]</span><span class="o">==</span><span class="s1">&#39;H&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+<span class="c1"># ---- TODO: make your edits here ----</span>
+<span class="n">mean</span> <span class="o">=</span> <span class="n">your_team_home_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">median</span> <span class="o">=</span> <span class="n">your_team_home_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+<span class="n">variance</span> <span class="o">=</span> <span class="n">your_team_home_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">var</span><span class="p">()</span>
+<span class="n">stdeviation</span> <span class="o">=</span> <span class="n">your_team_home_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Mean =&#39;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span><span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Median =&#39;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">median</span><span class="p">,</span><span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Variance =&#39;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">variance</span><span class="p">,</span><span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Standard Deviation =&#39;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">stdeviation</span><span class="p">,</span><span class="mi">2</span><span class="p">))</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>Points Scored by Your Team in Home Games (2013 to 2015)
+-------------------------------------------------------
+Mean = 102.56
+Median = 103.0
+Variance = 126.05
+Standard Deviation = 11.23
+</pre>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2>Step 7 - Descriptive Statistics - Points Scored By Your Time in Away Games<a rel="noopener" class="anchor-link" href="#Step-7---Descriptive-Statistics---Points-Scored-By-Your-Time-in-Away-Games">&#182;</a></h2><p>The management also wants you to run descriptive statistics on the points scored by your team in games played at opponent&#39;s venue (Away) in 2013-2015. They want you to analyze measures of central tendency (e.g. mean, median) and measures of spread (e.g. standard deviation) in explaining if the team is doing better in Home games compared to Away games. Calculate descriptive statistics including the mean, median, variance, and standard deviation for points scored by your team played in opponent&#39;s venue (Away). Make the following edits to the code block below:</p>
+<p><font><strong>You are to write this code block yourself.</strong></font></p>
+<p>Use Step 6 to help you write this code block. Here is some information that will help you write this code block.</p>
+<ol>
+<li><font color="red"> Since you are calculating statistics for games played at opponent&#39;s venue, game_location variable should be set to &#39;A&#39;. </font></li>
+<li><font color="red"> Functions for all statistics are the same as those in step 6. </font></li>
+<li><font color="red"> Your statistics should be rounded to two decimal places. </font></li>
+</ol>
+<p>Write your code in the code block section below. After you are done, click this block of code and hit the <strong>Run</strong> button above. Reach out to your instructor if you need more help with this step.</p>
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&#160;[9]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Points Scored by Your Team in Away Games (2013 to 2015)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;-------------------------------------------------------&quot;</span><span class="p">)</span>
+
+<span class="n">your_team_away_df</span> <span class="o">=</span> <span class="n">your_team_df</span><span class="p">[</span><span class="n">your_team_df</span><span class="p">[</span><span class="s1">&#39;game_location&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;A&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+<span class="n">mean</span> <span class="o">=</span> <span class="n">your_team_away_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">median</span> <span class="o">=</span> <span class="n">your_team_away_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+<span class="n">variance</span> <span class="o">=</span> <span class="n">your_team_away_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">var</span><span class="p">()</span>
+<span class="n">stdeviation</span> <span class="o">=</span> <span class="n">your_team_away_df</span><span class="p">[</span><span class="s1">&#39;pts&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Mean =&#39;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Median =&#39;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">median</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Variance =&#39;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">variance</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Standard Deviation =&#39;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">stdeviation</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>Points Scored by Your Team in Away Games (2013 to 2015)
+-------------------------------------------------------
+Mean = 97.28
+Median = 97.0
+Variance = 101.4
+Standard Deviation = 10.07
+</pre>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2>Step 8: Confidence Intervals for the Average Relative Skill of All Teams in Your Team&#39;s Years<a rel="noopener" class="anchor-link" href="#Step-8:-Confidence-Intervals-for-the-Average-Relative-Skill-of-All-Teams-in-Your-Team&#39;s-Years">&#182;</a></h2><p>The management wants to you to calculate a 95% confidence interval for the average relative skill of all teams in 2013-2015. You will use the variable &#39;elo_n&#39; to respresent the relative skill of the teams. To construct a confidence interval, you will need the mean and standard error of the relative skill level in these years. The code block below calculates the mean and the standard deviation. Your edits will calculate the standard error and the confidence interval. Make the following edits to the code block below:</p>
+<ol>
+<li><font color="red"> Replace <strong>??SD_VARIABLE??</strong> with the variable name representing the standard deviation of relative skill of all teams from your years. </font> (Hint: the <em>standard deviation</em> variable is in the code block below)</li>
+<li><font color="red"> Replace <strong>??CL??</strong> with the confidence level of the confidence interval. </font></li>
+<li><font color="red"> Replace <strong>??MEAN_VARIABLE??</strong> with the variable name representing the mean relative skill of all teams from your years. </font> (Hint: the <em>mean</em> variable is in the code block below)</li>
+<li><font color="red"> Replace <strong>??SE_VARIABLE??</strong> with the variable name representing the standard error. </font> (Hint: the <em>standard error</em> variable is in the code block below)</li>
+</ol>
+<p>The management also wants you to calculate the probability that a team in the league has a relative skill level less than that of the team that you picked. Assuming that the relative skill of teams is Normally distributed, Python methods for a Normal distribution can be used to answer this question. The code block below uses two methods from scipy.stats module in Python. Your task is to identify the correct Python method.</p>
+<p>After you are done with your edits, click the block of code below and hit the <strong>Run</strong> button above.</p>
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&#160;[10]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Confidence Interval for Average Relative Skill in the years 2013 to 2015&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;------------------------------------------------------------------------------------------------------------&quot;</span><span class="p">)</span>
+
+<span class="c1"># Mean relative skill of all teams from the years 2013-2015</span>
+<span class="n">mean</span> <span class="o">=</span> <span class="n">your_years_leagues_df</span><span class="p">[</span><span class="s1">&#39;elo_n&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+<span class="c1"># Standard deviation of the relative skill of all teams from the years 2013-2015</span>
+<span class="n">stdev</span> <span class="o">=</span> <span class="n">your_years_leagues_df</span><span class="p">[</span><span class="s1">&#39;elo_n&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+
+<span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">your_years_leagues_df</span><span class="p">)</span>
+
+<span class="c1"># Confidence interval</span>
+<span class="n">stderr</span> <span class="o">=</span> <span class="n">stdev</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">**</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="n">conf_int_95</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">interval</span><span class="p">(</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">stderr</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;95</span><span class="si">% c</span><span class="s2">onfidence interval (unrounded) for Average Relative Skill (ELO) in the years 2013 to 2015 =&quot;</span><span class="p">,</span> <span class="n">conf_int_95</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;95</span><span class="si">% c</span><span class="s2">onfidence interval (rounded) for Average Relative Skill (ELO) in the years 2013 to 2015 = (&quot;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">conf_int_95</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">conf_int_95</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">&quot;)&quot;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Python Method to calculate probability that a team has Average Relative Skill LESS than the Average Relative Skill (ELO) of your team in the years 2013 to 2015&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;----------------------------------------------------------------------------------------------------------------------------------------------------------&quot;</span><span class="p">)</span>
+
+<span class="n">choice1</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">sf</span>
+<span class="n">choice2</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">cdf</span>
+
+<span class="c1"># Pick the correct answer.</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Which of the two choices (choice 1 or choice 2) is correct? Choice 1 or Choice 2?&quot;</span><span class="p">)</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>Confidence Interval for Average Relative Skill in the years 2013 to 2015
+------------------------------------------------------------------------------------------------------------
+95% confidence interval (unrounded) for Average Relative Skill (ELO) in the years 2013 to 2015 = (1502.0236894390478, 1507.1824625533618)
+95% confidence interval (rounded) for Average Relative Skill (ELO) in the years 2013 to 2015 = ( 1502.02 , 1507.18 )
+
+
+Python Method to calculate probability that a team has Average Relative Skill LESS than the Average Relative Skill (ELO) of your team in the years 2013 to 2015
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+Which of the two choices (choice 1 or choice 2) is correct? Choice 1 or Choice 2?
+</pre>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2>Step 9 - Confidence Intervals  for the Average Relative Skill of All Teams in the Assigned Team&#39;s Years<a rel="noopener" class="anchor-link" href="#Step-9---Confidence-Intervals--for-the-Average-Relative-Skill-of-All-Teams-in-the-Assigned-Team&#39;s-Years">&#182;</a></h2><p>The management also wants to you to calculate a 95% confidence interval for the average relative skill of all teams in the years 1996-1998. Calculate this confidence interval.</p>
+<p><font><strong>You are to write this code block yourself.</strong></font></p>
+<p>Use Step 8 to help you write this code block. Here is some information that will help you write this code block. Reach out to your instructor if you need help.</p>
+<ol>
+<li><font color="red"> The dataframe for the years 1996-1998 is called assigned_years_league_df </font></li>
+<li><font color="red"> The variable &#39;elo_n&#39; represents the relative skill of teams. </font></li>
+<li><font color="red"> Start by calculating the mean and the standard deviation of relative skill (ELO) in years 1996-1998. </font></li>
+<li><font color="red"> Calculate n that represents the sample size. </font></li>
+<li><font color="red"> Calculate the standard error which is equal to the standard deviation of Relative Skill (ELO) divided by the square root of the sample size n. </font></li>
+<li><font color="red">  Assuming that the population standard deviation is known, use Python methods for the Normal distribution to calculate the confidence interval. </font></li>
+<li><font color="red"> Your statistics should be rounded to two decimal places. </font></li>
+</ol>
+<p>Write your code in the code block section below. After you are done, click this block of code and hit the <strong>Run</strong> button above. Reach out to your instructor if you need more help with this step.</p>
+
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered">
+<div class="input">
+<div class="prompt input_prompt">In&#160;[11]:</div>
+<div class="inner_cell">
+    <div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Confidence Interval for Average Relative Skill in the years 1996 to 1998&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;------------------------------------------------------------------------------------------------------------&quot;</span><span class="p">)</span>
+
+<span class="c1"># Mean relative skill of all teams from the years 1996-1998</span>
+<span class="n">mean</span> <span class="o">=</span> <span class="n">assigned_years_league_df</span><span class="p">[</span><span class="s1">&#39;elo_n&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+<span class="c1"># Standard deviation of the relative skill of all teams from the years 1996-1998</span>
+<span class="n">stdev</span> <span class="o">=</span> <span class="n">assigned_years_league_df</span><span class="p">[</span><span class="s1">&#39;elo_n&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+
+<span class="c1"># Sample size</span>
+<span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">assigned_years_league_df</span><span class="p">)</span>
+
+<span class="c1"># Standard error</span>
+<span class="n">stderr</span> <span class="o">=</span> <span class="n">stdev</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">**</span> <span class="mf">0.5</span><span class="p">)</span>
+
+<span class="c1"># 95% confidence interval</span>
+<span class="n">conf_int_95</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">interval</span><span class="p">(</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="n">mean</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">stderr</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;95</span><span class="si">% c</span><span class="s2">onfidence interval (unrounded) for Average Relative Skill (ELO) in the years 1996 to 1998 =&quot;</span><span class="p">,</span> <span class="n">conf_int_95</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;95</span><span class="si">% c</span><span class="s2">onfidence interval (rounded) for Average Relative Skill (ELO) in the years 1996 to 1998 = (&quot;</span><span class="p">,</span>
+      <span class="nb">round</span><span class="p">(</span><span class="n">conf_int_95</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">conf_int_95</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">&quot;)&quot;</span><span class="p">)</span>
+</pre></div>
+
+</div>
+</div>
+</div>
+
+<div class="output_wrapper">
+<div class="output">
+
+
+<div class="output_area">
+
+<div class="prompt"></div>
+
+
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>Confidence Interval for Average Relative Skill in the years 1996 to 1998
+------------------------------------------------------------------------------------------------------------
+95% confidence interval (unrounded) for Average Relative Skill (ELO) in the years 1996 to 1998 = (1487.6565859527095, 1493.6465501840999)
+95% confidence interval (rounded) for Average Relative Skill (ELO) in the years 1996 to 1998 = ( 1487.66 , 1493.65 )
+</pre>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+<div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
+</div>
+<div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2>End of Project One<a rel="noopener" class="anchor-link" href="#End-of-Project-One">&#182;</a></h2><p>Download the HTML output and submit it with your summary report for Project One. The HTML output can be downloaded by clicking <strong>File</strong>, then <strong>Download as</strong>, then <strong>HTML</strong>. Do not include the Python code within your summary report.</p>
+
+</div>
+</div>
+</div>
+    </div>
+  </div>
+
+
+ 
+
+
+
+<script type="module" src="https://s.brightspace.com/lib/bsi/2026.7.210/unbundled/mathjax.js"></script><script type="text/javascript">document.addEventListener('DOMContentLoaded', function() {
+					if (document.querySelector('math, .d2l-element, .d2l-cplus-layout') || /\$\$|\\\(|\\\[|\\begin{|\\ref{|\\eqref{/.test(document.body.innerHTML)) {
+						document.querySelectorAll('mspace[linebreak="newline"]').forEach(elm => {
+							elm.setAttribute('style', 'display: block; height: 0.5rem;');
+						});
+
+						document.querySelectorAll('math mmultiscripts > none').forEach(elm => {
+							const mrow = document.createElementNS('http://www.w3.org/1998/Math/MathML', 'mrow');
+							elm.replaceWith(mrow);
+						});
+
+						window.D2L.MathJax.loadMathJax({
+							outputScale: 1.5,
+							renderLatex: false,
+							enableMML3Support: false
+						});
+					}
+				});</script><script type="module" src="https://s.brightspace.com/lib/bsi/2026.7.210/unbundled/prism.js"></script><script type="text/javascript">document.addEventListener('DOMContentLoaded', function() {
+					document.querySelectorAll('.d2l-code').forEach(code => {
+						window.D2L.Prism.formatCodeElement(code);
+					});
+				});</script><script type="module" src="https://s.brightspace.com/lib/bsi/2026.7.210/unbundled/embeds.js"></script><script type="text/javascript">document.addEventListener('DOMContentLoaded', function() {
+					window.D2L.EmbedRenderer.renderEmbeds(document.body);
+				});</script></body></html>
